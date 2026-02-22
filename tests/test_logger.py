@@ -3,10 +3,9 @@
 import json
 import pytest
 from datetime import datetime
-from io import StringIO
 
 from rcommerz_logger import Logger
-from rcommerz_logger.types import LoggerConfig, LogType
+from rcommerz_logger.types import LoggerConfig
 
 
 @pytest.mark.unit
@@ -29,7 +28,7 @@ class TestLoggerInitialization:
             service_name="different-service",
             service_version="2.0.0",
             env="production",
-            level="DEBUG"
+            level="DEBUG",
         )
         logger2 = Logger.initialize(new_config)
 
@@ -44,7 +43,9 @@ class TestLoggerInitialization:
     def test_logger_config_stored(self, initialized_logger, logger_config):
         """Should store configuration"""
         assert initialized_logger.config.service_name == logger_config.service_name
-        assert initialized_logger.config.service_version == logger_config.service_version
+        assert (
+            initialized_logger.config.service_version == logger_config.service_version
+        )
         assert initialized_logger.config.env == logger_config.env
         assert initialized_logger.config.level == logger_config.level
 
@@ -99,8 +100,7 @@ class TestLoggingMethods:
 
     def test_security_logging(self, initialized_logger, capsys):
         """Should log security events"""
-        initialized_logger.security(
-            "Security event occurred", {"ip": "192.168.1.1"})
+        initialized_logger.security("Security event occurred", {"ip": "192.168.1.1"})
 
         captured = capsys.readouterr()
         log_data = json.loads(captured.out.strip())
@@ -111,8 +111,9 @@ class TestLoggingMethods:
 
     def test_audit_logging(self, initialized_logger, capsys):
         """Should log audit events"""
-        initialized_logger.audit("User action logged", {
-                                 "action": "delete", "resource": "user-123"})
+        initialized_logger.audit(
+            "User action logged", {"action": "delete", "resource": "user-123"}
+        )
 
         captured = capsys.readouterr()
         log_data = json.loads(captured.out.strip())
@@ -123,8 +124,7 @@ class TestLoggingMethods:
 
     def test_http_logging(self, initialized_logger, capsys):
         """Should log HTTP requests"""
-        initialized_logger.http(
-            "GET /api/users", {"status": 200, "duration_ms": 45})
+        initialized_logger.http("GET /api/users", {"status": 200, "duration_ms": 45})
 
         captured = capsys.readouterr()
         log_data = json.loads(captured.out.strip())
@@ -140,11 +140,7 @@ class TestContextHandling:
 
     def test_logging_with_context(self, initialized_logger, capsys):
         """Should include context in logs"""
-        context = {
-            "user_id": "usr-123",
-            "request_id": "req-456",
-            "ip": "192.168.1.1"
-        }
+        context = {"user_id": "usr-123", "request_id": "req-456", "ip": "192.168.1.1"}
 
         initialized_logger.info("Test with context", context)
 
@@ -167,13 +163,8 @@ class TestContextHandling:
     def test_logging_with_nested_context(self, initialized_logger, capsys):
         """Should handle nested context objects"""
         context = {
-            "user": {
-                "id": "usr-123",
-                "email": "test@example.com"
-            },
-            "metadata": {
-                "tags": ["important", "urgent"]
-            }
+            "user": {"id": "usr-123", "email": "test@example.com"},
+            "metadata": {"tags": ["important", "urgent"]},
         }
 
         initialized_logger.info("Test nested context", context)
@@ -213,7 +204,7 @@ class TestStandardFields:
 
         assert "@timestamp" in log_data
         # Verify it's a valid ISO timestamp
-        datetime.fromisoformat(log_data["@timestamp"].replace('Z', '+00:00'))
+        datetime.fromisoformat(log_data["@timestamp"].replace("Z", "+00:00"))
 
     def test_includes_service_fields(self, initialized_logger, capsys):
         """Should include service name and version"""

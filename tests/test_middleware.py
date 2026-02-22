@@ -3,7 +3,6 @@
 import json
 import pytest
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
 from httpx import AsyncClient, ASGITransport
 
 from rcommerz_logger import Logger, LoggerConfig
@@ -13,18 +12,14 @@ from rcommerz_logger.middleware import LoggerMiddleware
 @pytest.fixture
 def app():
     """Create FastAPI app with logger middleware"""
-    Logger.initialize(LoggerConfig(
-        service_name="test-api",
-        service_version="1.0.0",
-        env="test",
-        level="info"
-    ))
+    Logger.initialize(
+        LoggerConfig(
+            service_name="test-api", service_version="1.0.0", env="test", level="info"
+        )
+    )
 
     app = FastAPI()
-    app.add_middleware(
-        LoggerMiddleware,
-        exclude_paths=["/health", "/metrics"]
-    )
+    app.add_middleware(LoggerMiddleware, exclude_paths=["/health", "/metrics"])
 
     @app.get("/api/test")
     async def test_endpoint():
@@ -60,7 +55,9 @@ class TestMiddlewareLogging:
 
     async def test_logs_successful_requests(self, app, capsys):
         """Should log successful HTTP requests"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/test")
 
         assert response.status_code == 200
@@ -71,7 +68,9 @@ class TestMiddlewareLogging:
 
     async def test_logs_error_responses(self, app, capsys):
         """Should log error responses"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/error")
 
         assert response.status_code == 500
@@ -82,7 +81,9 @@ class TestMiddlewareLogging:
 
     async def test_logs_client_errors(self, app, capsys):
         """Should log client error responses"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/notfound")
 
         assert response.status_code == 404
@@ -93,7 +94,9 @@ class TestMiddlewareLogging:
 
     async def test_excludes_health_endpoints(self, app, capsys):
         """Should exclude specified paths from logging"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/health")
 
         assert response.status_code == 200
@@ -104,7 +107,9 @@ class TestMiddlewareLogging:
 
     async def test_includes_user_context(self, app, capsys):
         """Should include user_id from request state"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/user")
 
         assert response.status_code == 200
@@ -114,7 +119,9 @@ class TestMiddlewareLogging:
 
     async def test_measures_request_duration(self, app, capsys):
         """Should measure and log request duration"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/test")
 
         assert response.status_code == 200
@@ -123,7 +130,7 @@ class TestMiddlewareLogging:
         assert '"duration_ms"' in captured.out
 
         # Verify duration is a number > 0
-        for line in captured.out.split('\n'):
+        for line in captured.out.split("\n"):
             if line.strip():
                 log_data = json.loads(line)
                 if "duration_ms" in log_data:
@@ -131,7 +138,9 @@ class TestMiddlewareLogging:
 
     async def test_includes_query_parameters(self, app, capsys):
         """Should log query parameters"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/test?page=1&limit=10")
 
         assert response.status_code == 200
@@ -149,17 +158,18 @@ class TestMiddlewareConfiguration:
 
     async def test_exclude_multiple_paths(self, capsys):
         """Should exclude multiple paths from logging"""
-        Logger.initialize(LoggerConfig(
-            service_name="test-api",
-            service_version="1.0.0",
-            env="test",
-            level="info"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-api",
+                service_version="1.0.0",
+                env="test",
+                level="info",
+            )
+        )
 
         app = FastAPI()
         app.add_middleware(
-            LoggerMiddleware,
-            exclude_paths=["/health", "/metrics", "/readiness"]
+            LoggerMiddleware, exclude_paths=["/health", "/metrics", "/readiness"]
         )
 
         @app.get("/health")
@@ -174,7 +184,9 @@ class TestMiddlewareConfiguration:
         async def data():
             return {"data": "test"}
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             await client.get("/health")
             await client.get("/metrics")
             await client.get("/api/data")
@@ -190,7 +202,9 @@ class TestMiddlewareConfiguration:
 
     async def test_handles_different_http_methods(self, app, capsys):
         """Should log various HTTP methods"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             # GET
             response = await client.get("/api/test")
             assert response.status_code == 200
@@ -214,7 +228,9 @@ class TestMiddlewareIntegration:
         """Should handle concurrent requests correctly"""
         import asyncio
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             # Send 10 concurrent requests
             tasks = [client.get("/api/test") for _ in range(10)]
             responses = await asyncio.gather(*tasks)
@@ -226,12 +242,16 @@ class TestMiddlewareIntegration:
         output = captured.out
 
         # Should have 10 log entries (count JSON lines, not string occurrences)
-        log_lines = [line for line in output.strip().split("\n") if line and "/api/test" in line]
+        log_lines = [
+            line for line in output.strip().split("\n") if line and "/api/test" in line
+        ]
         assert len(log_lines) == 10
 
     async def test_logs_contain_standard_fields(self, app, capsys):
         """Should include all standard fields in logs"""
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/test")
 
         assert response.status_code == 200
@@ -239,7 +259,7 @@ class TestMiddlewareIntegration:
         captured = capsys.readouterr()
 
         # Parse log output
-        for line in captured.out.split('\n'):
+        for line in captured.out.split("\n"):
             if line.strip() and "/api/test" in line:
                 log_data = json.loads(line)
 
@@ -260,7 +280,9 @@ class TestMiddlewareIntegration:
         """Should handle high-volume requests efficiently"""
         import time
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             start = time.time()
 
             # Send 100 requests

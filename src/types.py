@@ -10,6 +10,7 @@ LogType = Literal["normal", "http", "error", "security", "audit", "debug"]
 @dataclass
 class LoggerConfig:
     """Configuration for logger initialization"""
+
     service_name: str
     service_version: str
     env: str

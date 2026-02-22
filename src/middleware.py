@@ -47,7 +47,7 @@ class LoggerMiddleware(BaseHTTPMiddleware):
                     "path": request.url.path,
                     "duration_ms": round(duration_ms, 2),
                     "error": exc,
-                }
+                },
             )
             raise
 

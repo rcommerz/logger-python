@@ -13,9 +13,7 @@ class TestEdgeCases:
     def test_logger_init_early_return(self):
         """Should handle __init__ when already initialized"""
         config = LoggerConfig(
-            service_name="test-edge",
-            service_version="1.0.0",
-            env="test"
+            service_name="test-edge", service_version="1.0.0", env="test"
         )
 
         # Initialize once
@@ -23,9 +21,7 @@ class TestEdgeCases:
 
         # Try to initialize again (should trigger early return in __init__)
         config2 = LoggerConfig(
-            service_name="different",
-            service_version="2.0.0",
-            env="prod"
+            service_name="different", service_version="2.0.0", env="prod"
         )
         Logger.initialize(config2)
 
@@ -38,11 +34,11 @@ class TestEdgeCases:
         """Should log unhandled exceptions in middleware"""
         app = FastAPI()
 
-        Logger.initialize(LoggerConfig(
-            service_name="test-exception",
-            service_version="1.0.0",
-            env="test"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-exception", service_version="1.0.0", env="test"
+            )
+        )
 
         create_fastapi_middleware(app)
 
@@ -52,7 +48,9 @@ class TestEdgeCases:
             raise ValueError("Unexpected error")
 
         # Test that middleware catches and logs the exception
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             with pytest.raises(ValueError):
                 await client.get("/crash")
 
@@ -69,11 +67,11 @@ class TestEdgeCases:
         """Should catch and log ZeroDivisionError"""
         app = FastAPI()
 
-        Logger.initialize(LoggerConfig(
-            service_name="test-zero-div",
-            service_version="1.0.0",
-            env="test"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-zero-div", service_version="1.0.0", env="test"
+            )
+        )
 
         create_fastapi_middleware(app)
 
@@ -81,7 +79,9 @@ class TestEdgeCases:
         async def divide_endpoint():
             return {"result": 10 / 0}
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             with pytest.raises(ZeroDivisionError):
                 await client.get("/divide")
 
@@ -98,12 +98,14 @@ class TestOpenTelemetryPaths:
 
     def test_trace_extraction_without_active_span(self, capsys):
         """Should handle case where no span is recording"""
-        Logger.initialize(LoggerConfig(
-            service_name="test-otel",
-            service_version="1.0.0",
-            env="test",
-            level="info"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-otel",
+                service_version="1.0.0",
+                env="test",
+                level="info",
+            )
+        )
 
         logger = Logger.get_instance()
 
@@ -120,11 +122,11 @@ class TestOpenTelemetryPaths:
 
     def test_multiple_logs_without_trace_context(self, capsys):
         """Should handle multiple logs without trace context"""
-        Logger.initialize(LoggerConfig(
-            service_name="test-no-trace",
-            service_version="1.0.0",
-            env="test"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-no-trace", service_version="1.0.0", env="test"
+            )
+        )
 
         logger = Logger.get_instance()
 
@@ -146,15 +148,11 @@ class TestLoggerReinitializationProtection:
     def test_cannot_reinitialize_after_first_init(self):
         """Should not allow reinitialization after first initialize()"""
         config1 = LoggerConfig(
-            service_name="first-service",
-            service_version="1.0.0",
-            env="test"
+            service_name="first-service", service_version="1.0.0", env="test"
         )
 
         config2 = LoggerConfig(
-            service_name="second-service",
-            service_version="2.0.0",
-            env="production"
+            service_name="second-service", service_version="2.0.0", env="production"
         )
 
         # Initialize with first config
@@ -173,9 +171,7 @@ class TestLoggerReinitializationProtection:
     def test_direct_constructor_after_initialize(self):
         """Should handle direct constructor call after initialize()"""
         config = LoggerConfig(
-            service_name="test-direct",
-            service_version="1.0.0",
-            env="test"
+            service_name="test-direct", service_version="1.0.0", env="test"
         )
 
         # Initialize first
@@ -184,11 +180,9 @@ class TestLoggerReinitializationProtection:
 
         # Try direct constructor (tests __init__ early return)
         new_config = LoggerConfig(
-            service_name="different",
-            service_version="2.0.0",
-            env="prod"
+            service_name="different", service_version="2.0.0", env="prod"
         )
-        attempted = Logger(new_config)
+        _ = Logger(new_config)  # Tests early return in __init__
 
         # Should return early and maintain original instance
         assert original.config.service_name == "test-direct"

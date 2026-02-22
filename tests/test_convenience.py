@@ -4,7 +4,13 @@ import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient, ASGITransport
 
-from rcommerz_logger import initialize, get_instance, create_fastapi_middleware, LoggerConfig, Logger
+from rcommerz_logger import (
+    initialize,
+    get_instance,
+    create_fastapi_middleware,
+    LoggerConfig,
+    Logger,
+)
 
 
 class TestConvenienceFunctions:
@@ -16,7 +22,7 @@ class TestConvenienceFunctions:
             service_name="test-convenience",
             service_version="1.0.0",
             env="test",
-            level="info"
+            level="info",
         )
 
         logger = initialize(config)
@@ -27,9 +33,7 @@ class TestConvenienceFunctions:
         """Should get logger instance using convenience function"""
         # First initialize
         config = LoggerConfig(
-            service_name="test-get",
-            service_version="1.0.0",
-            env="test"
+            service_name="test-get", service_version="1.0.0", env="test"
         )
         initialize(config)
 
@@ -48,18 +52,17 @@ class TestMiddlewareConvenience:
         app = FastAPI()
 
         # Initialize logger
-        Logger.initialize(LoggerConfig(
-            service_name="test-middleware-convenience",
-            service_version="1.0.0",
-            env="test"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-middleware-convenience",
+                service_version="1.0.0",
+                env="test",
+            )
+        )
 
         # Use convenience function to add middleware
         create_fastapi_middleware(
-            app,
-            exclude_paths=["/health"],
-            include_headers=False,
-            include_body=False
+            app, exclude_paths=["/health"], include_headers=False, include_body=False
         )
 
         @app.get("/test")
@@ -71,7 +74,9 @@ class TestMiddlewareConvenience:
             return {"status": "healthy"}
 
         # Test that middleware is working
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/test")
             assert response.status_code == 200
 
@@ -91,25 +96,27 @@ class TestMiddlewareConvenience:
         """Should handle all middleware options"""
         app = FastAPI()
 
-        Logger.initialize(LoggerConfig(
-            service_name="test-all-options",
-            service_version="1.0.0",
-            env="test"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-all-options", service_version="1.0.0", env="test"
+            )
+        )
 
         # Use all options
         create_fastapi_middleware(
             app,
             exclude_paths=["/metrics", "/health"],
             include_headers=True,
-            include_body=True
+            include_body=True,
         )
 
         @app.get("/api/data")
         async def data_endpoint():
             return {"data": "test"}
 
-        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/data", headers={"X-Custom": "header"})
             assert response.status_code == 200
 
@@ -125,11 +132,11 @@ class TestTraceContext:
 
     def test_trace_context_without_otel(self, capsys):
         """Should handle logging without active OpenTelemetry span"""
-        Logger.initialize(LoggerConfig(
-            service_name="test-no-trace",
-            service_version="1.0.0",
-            env="test"
-        ))
+        Logger.initialize(
+            LoggerConfig(
+                service_name="test-no-trace", service_version="1.0.0", env="test"
+            )
+        )
 
         logger = Logger.get_instance()
 
@@ -149,9 +156,7 @@ class TestErrorHandlingCoverage:
     def test_logger_with_minimal_config(self, capsys):
         """Should work with minimal configuration"""
         config = LoggerConfig(
-            service_name="minimal-test",
-            service_version="1.0.0",
-            env="test"
+            service_name="minimal-test", service_version="1.0.0", env="test"
         )
 
         logger = Logger.initialize(config)
@@ -169,7 +174,7 @@ class TestErrorHandlingCoverage:
             service_name="preserve-test",
             service_version="2.0.0",
             env="staging",
-            level="debug"
+            level="debug",
         )
 
         logger = Logger.initialize(config)

@@ -4,7 +4,6 @@ import sys
 import socket
 import logging
 import structlog
-from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from opentelemetry import trace
 
@@ -32,14 +31,11 @@ class Logger:
                 structlog.processors.add_log_level,
                 structlog.processors.StackInfoRenderer(),
                 structlog.dev.set_exc_info,
-                structlog.processors.TimeStamper(
-                    fmt="iso", utc=True, key="@timestamp"),
-                self._add_base_fields,
+                structlog.processors.TimeStamper(fmt="iso", utc=True, key="@timestamp"),
+                self._add_base_fields,  # type: ignore[list-item]
                 structlog.processors.JSONRenderer(),
             ],
-            wrapper_class=structlog.make_filtering_bound_logger(
-                self._get_log_level()
-            ),
+            wrapper_class=structlog.make_filtering_bound_logger(self._get_log_level()),
             context_class=dict,
             logger_factory=structlog.PrintLoggerFactory(file=sys.stdout),
             cache_logger_on_first_use=True,
@@ -60,7 +56,8 @@ class Logger:
         """Get the singleton logger instance"""
         if cls._instance is None:
             raise RuntimeError(
-                "Logger not initialized. Call Logger.initialize() first.")
+                "Logger not initialized. Call Logger.initialize() first."
+            )
         return cls._instance
 
     def _get_log_level(self) -> int:
@@ -73,7 +70,9 @@ class Logger:
         }
         return levels.get(self.config.level.upper(), logging.INFO)
 
-    def _add_base_fields(self, logger, method_name: str, event_dict: Dict[str, Any]) -> Dict[str, Any]:
+    def _add_base_fields(
+        self, logger, method_name: str, event_dict: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Add base fields to every log entry"""
         # Rename level key
         if "level" in event_dict:
@@ -105,7 +104,9 @@ class Logger:
             pass
         return {}
 
-    def _build_log_context(self, log_type: LogType, context: Optional[LogContext] = None) -> Dict[str, Any]:
+    def _build_log_context(
+        self, log_type: LogType, context: Optional[LogContext] = None
+    ) -> Dict[str, Any]:
         """Build complete log context with trace info"""
         log_context = {
             "log_type": log_type,

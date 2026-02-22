@@ -8,26 +8,24 @@ import asyncio
 
 from rcommerz_logger import Logger, LoggerConfig
 from rcommerz_logger.middleware import LoggerMiddleware
-from rcommerz_logger.types import LogType
 
 
 @pytest.fixture
 def full_app():
     """Create a complete FastAPI app with all features"""
-    Logger.initialize(LoggerConfig(
-        service_name="integration-test-api",
-        service_version="2.0.0",
-        env="test",
-        level="info"
-    ))
+    Logger.initialize(
+        LoggerConfig(
+            service_name="integration-test-api",
+            service_version="2.0.0",
+            env="test",
+            level="info",
+        )
+    )
 
     app = FastAPI()
     logger = Logger.get_instance()
 
-    app.add_middleware(
-        LoggerMiddleware,
-        exclude_paths=["/health"]
-    )
+    app.add_middleware(LoggerMiddleware, exclude_paths=["/health"])
 
     @app.get("/api/users/{user_id}")
     async def get_user(user_id: str, request: Request):
@@ -68,7 +66,9 @@ class TestCompleteFlows:
 
     async def test_user_fetch_flow(self, full_app, capsys):
         """Should log complete user fetch flow"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/users/usr-123")
 
         assert response.status_code == 200
@@ -84,7 +84,9 @@ class TestCompleteFlows:
 
     async def test_order_creation_audit_flow(self, full_app, capsys):
         """Should log audit trail for order creation"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             response = await client.post("/api/orders", json={"item_id": "item-123"})
 
         assert response.status_code == 200
@@ -99,7 +101,9 @@ class TestCompleteFlows:
 
     async def test_security_event_flow(self, full_app, capsys):
         """Should log security events properly"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/secure")
 
         assert response.status_code == 200
@@ -114,7 +118,9 @@ class TestCompleteFlows:
 
     async def test_error_handling_flow(self, full_app, capsys):
         """Should log errors with full context"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             response = await client.get("/api/error-test")
 
         assert response.status_code == 500
@@ -128,7 +134,9 @@ class TestCompleteFlows:
 
     async def test_excluded_endpoints_not_logged(self, full_app, capsys):
         """Should not log excluded health check endpoints"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             response = await client.get("/health")
 
         assert response.status_code == 200
@@ -147,7 +155,9 @@ class TestConcurrentScenarios:
 
     async def test_concurrent_mixed_requests(self, full_app, capsys):
         """Should handle concurrent requests of different types"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             tasks = [
                 client.get("/api/users/usr-1"),
                 client.get("/api/users/usr-2"),
@@ -178,7 +188,9 @@ class TestConcurrentScenarios:
         """Should remain stable under high load"""
         import time
 
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             start = time.time()
 
             # 50 concurrent requests
@@ -197,7 +209,11 @@ class TestConcurrentScenarios:
         output = captured.out
 
         # Should have logs for all requests (count JSON lines, not string occurrences)
-        log_lines = [line for line in output.strip().split("\n") if line and "/api/users/usr-test" in line]
+        log_lines = [
+            line
+            for line in output.strip().split("\n")
+            if line and "/api/users/usr-test" in line
+        ]
         assert len(log_lines) == 50
 
 
@@ -208,7 +224,9 @@ class TestLogStructure:
     @pytest.mark.asyncio
     async def test_all_logs_are_valid_json(self, full_app, capsys):
         """Should produce valid JSON for all log entries"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             await client.get("/api/users/usr-123")
             await client.post("/api/orders", json={})
             await client.get("/api/secure")
@@ -216,7 +234,7 @@ class TestLogStructure:
         captured = capsys.readouterr()
 
         # Verify each line is valid JSON
-        for line in captured.out.split('\n'):
+        for line in captured.out.split("\n"):
             if line.strip():
                 # Should not raise exception
                 log_data = json.loads(line)
@@ -225,7 +243,9 @@ class TestLogStructure:
     @pytest.mark.asyncio
     async def test_mandatory_fields_present(self, full_app, capsys):
         """Should include all mandatory fields in every log"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             await client.get("/api/users/usr-123")
 
         captured = capsys.readouterr()
@@ -238,10 +258,10 @@ class TestLogStructure:
             "service.version",
             "env",
             "host.name",
-            "message"
+            "message",
         ]
 
-        for line in captured.out.split('\n'):
+        for line in captured.out.split("\n"):
             if line.strip():
                 log_data = json.loads(line)
                 for field in mandatory_fields:
@@ -250,7 +270,9 @@ class TestLogStructure:
     @pytest.mark.asyncio
     async def test_service_metadata_consistent(self, full_app, capsys):
         """Should maintain consistent service metadata across all logs"""
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             await client.get("/api/users/usr-1")
             await client.get("/api/users/usr-2")
             await client.post("/api/orders", json={})
@@ -261,7 +283,7 @@ class TestLogStructure:
         service_versions = []
         environments = []
 
-        for line in captured.out.split('\n'):
+        for line in captured.out.split("\n"):
             if line.strip():
                 log_data = json.loads(line)
                 service_names.append(log_data.get("service.name"))
@@ -288,14 +310,18 @@ class TestPerformanceIntegration:
         import time
 
         # Test without logging to get baseline
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             start = time.time()
             for _ in range(100):
                 await client.get("/health")  # Excluded from logging
             baseline_duration = time.time() - start
 
         # Test with logging
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             start = time.time()
             for _ in range(100):
                 await client.get("/api/users/usr-test")  # Logged
@@ -308,9 +334,9 @@ class TestPerformanceIntegration:
     @pytest.mark.asyncio
     async def test_memory_efficient_logging(self, full_app, capsys):
         """Should not cause memory issues with high volume"""
-        import sys
-
-        async with AsyncClient(transport=ASGITransport(app=full_app), base_url="http://test") as client:
+        async with AsyncClient(
+            transport=ASGITransport(app=full_app), base_url="http://test"
+        ) as client:
             # Generate lots of logs
             for i in range(500):
                 await client.get(f"/api/users/usr-{i}")

@@ -1,5 +1,6 @@
 """Pytest configuration and shared fixtures"""
 
+import sys
 import pytest
 from io import StringIO
 from typing import Generator
@@ -22,10 +23,7 @@ def reset_logger():
 def logger_config() -> LoggerConfig:
     """Provide default logger configuration for tests"""
     return LoggerConfig(
-        service_name="test-service",
-        service_version="1.0.0",
-        env="test",
-        level="INFO"
+        service_name="test-service", service_version="1.0.0", env="test", level="INFO"
     )
 
 
