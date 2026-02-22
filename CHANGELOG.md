@@ -5,6 +5,29 @@ All notable changes to rcommerz-logger-python will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-02-22
+
+### Added
+
+- Complete GitHub Actions CI/CD pipeline for automated testing and publishing
+- Automated workflows: test, publish, release-drafter, and dependabot
+- Local test runner script (`run_tests_locally.sh`) for pre-push validation
+- Issue and PR templates for better contribution workflow
+- Comprehensive CI/CD documentation (3 guides)
+
+### Fixed
+
+- Code formatting with Black (100% compliance)
+- flake8 linting issues (removed unused imports)
+- mypy type checking compatibility
+- Security vulnerabilities (upgraded pip to 26.0.1)
+
+### Changed
+
+- Enforced 100% test coverage requirement in CI pipeline
+- Enhanced code quality checks with automated linting and type checking
+- Improved development workflow with automated dependency updates
+
 ## [1.0.0] - 2026-02-22
 
 ### Added
