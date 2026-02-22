@@ -3,7 +3,7 @@
 [![PyPI version](https://badge.fury.io/py/rcommerz-logger-python.svg)](https://badge.fury.io/py/rcommerz-logger-python)
 [![Python Versions](https://img.shields.io/pypi/pyversions/rcommerz-logger-python.svg)](https://pypi.org/project/rcommerz-logger-python/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://img.shields.io/badge/tests-69%20passed-brightgreen)](https://github.com/rcommerz/logger-python)
+[![Tests](https://github.com/rcommerz/logger-python/workflows/Tests/badge.svg)](https://github.com/rcommerz/logger-python/actions)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/rcommerz/logger-python)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
@@ -18,8 +18,9 @@ Production-ready structured logging package for Python/FastAPI microservices wit
 - [API Reference](#api-reference)
 - [Best Practices](#best-practices)
 - [Testing](#testing)
+- [Development](#development)
 - [Contributing](#contributing)
-- [Publishing](#publishing)
+- [CI/CD & Publishing](#cicd--publishing)
 - [License](#license)
 
 ## Features
@@ -496,98 +497,99 @@ mypy src/
 flake8 src/ tests/
 ```
 
-## Publishing
+## CI/CD & Publishing
 
-### For Package Maintainers
+This package uses **GitHub Actions** for automated testing and publishing.
 
-#### Prerequisites
+### Automated Workflows
+
+#### 1. Continuous Integration (`test.yml`)
+Runs on every push and pull request:
+- ✅ Tests across Python 3.9, 3.10, 3.11, 3.12
+- ✅ Code quality checks (Black, flake8, mypy)
+- ✅ Security scanning (safety, bandit)
+- ✅ 100% coverage requirement
+
+#### 2. Automated Publishing (`publish.yml`)
+Triggers on version tags (`v*`):
+- ✅ Runs full test suite
+- ✅ Builds package (wheel + source)
+- ✅ Publishes to PyPI automatically
+- ✅ Creates GitHub release with artifacts
+
+#### 3. Release Drafter (`release-drafter.yml`)
+- ✅ Auto-generates release notes from PRs
+- ✅ Categorizes changes (features, fixes, etc.)
+
+#### 4. Dependabot (`dependabot.yml`)
+- ✅ Weekly dependency updates
+- ✅ Automatic security patches
+
+### Publishing a New Version
+
+#### Automated Release (Recommended)
 
 ```bash
-# Install build tools
-pip install build twine
+# 1. Update version in three places:
+#    - setup.py (line 8)
+#    - pyproject.toml (line 6)
+#    - src/__init__.py (line 9)
 
-# Ensure you have PyPI credentials
-# Create ~/.pypirc with your API token
+# 2. Update CHANGELOG.md
+
+# 3. Commit and push
+git add setup.py pyproject.toml src/__init__.py CHANGELOG.md
+git commit -m "chore: Bump version to 1.1.0"
+git push
+
+# 4. Create and push tag
+git tag -a v1.1.0 -m "Release version 1.1.0"
+git push origin v1.1.0
+
+# 5. GitHub Actions automatically:
+#    ✓ Runs tests (69 tests must pass)
+#    ✓ Builds package
+#    ✓ Publishes to PyPI
+#    ✓ Creates GitHub release
 ```
 
-#### Version Update Process
+**That's it!** No manual publishing needed.
 
-1. **Update version** in `setup.py` and `pyproject.toml`
-2. **Update CHANGELOG.md** with release notes
-3. **Run all tests**: `pytest`
-4. **Build the package**: `python -m build`
-5. **Check the build**: `twine check dist/*`
-6. **Test upload to TestPyPI**: `twine upload --repository testpypi dist/*`
-7. **Upload to PyPI**: `twine upload dist/*`
+#### Manual Publishing (Fallback)
 
-#### Detailed Publishing Steps
+If you need to publish manually:
 
 ```bash
-# 1. Clean previous builds
-rm -rf dist/ build/ *.egg-info
-
-# 2. Run full test suite
-pytest --cov=rcommerz_logger
-
-# 3. Build source distribution and wheel
+# Clean and build
+rm -rf dist/
 python -m build
 
-# 4. Verify build artifacts
-ls -lh dist/
-# Should see:
-# - rcommerz_logger_python-1.0.0.tar.gz
-# - rcommerz_logger_python-1.0.0-py3-none-any.whl
-
-# 5. Check package validity
+# Check package
 twine check dist/*
 
-# 6. Upload to TestPyPI (optional, for testing)
-twine upload --repository testpypi dist/*
-
-# 7. Test installation from TestPyPI
-pip install --index-url https://test.pypi.org/simple/ rcommerz-logger-python
-
-# 8. Upload to PyPI (production)
+# Upload to PyPI
 twine upload dist/*
-
-# 9. Verify on PyPI
-pip install rcommerz-logger-python
-
-# 10. Create GitHub release
-git tag -a v1.0.0 -m "Release version 1.0.0"
-git push origin v1.0.0
 ```
 
-#### PyPI Configuration (~/.pypirc)
+### Setup GitHub Actions
 
-```ini
-[distutils]
-index-servers =
-    pypi
-    testpypi
+See [GITHUB_ACTIONS_SETUP.md](GITHUB_ACTIONS_SETUP.md) for detailed setup instructions:
 
-[pypi]
-username = __token__
-password = pypi-AgEIcHlwaS5vcmcC...
+1. **Add PyPI token** to GitHub Secrets as `PYPI_API_TOKEN`
+2. **Enable GitHub Actions** in repository settings
+3. **Push a version tag** to trigger automatic publishing
 
-[testpypi]
-repository = https://test.pypi.org/legacy/
-username = __token__
-password = pypi-AgENdGVzdC5weXBpLm9yZ...
-```
+### Monitoring Releases
 
-#### Version Numbering
+- **GitHub Actions**: https://github.com/rcommerz/logger-python/actions
+- **PyPI Releases**: https://pypi.org/project/rcommerz-logger-python/
+- **GitHub Releases**: https://github.com/rcommerz/logger-python/releases
 
-We follow [Semantic Versioning](https://semver.org/):
+### Manual Publishing Guide
 
-- **MAJOR** version (1.x.x): Incompatible API changes
-- **MINOR** version (x.1.x): Backward-compatible functionality
-- **PATCH** version (x.x.1): Backward-compatible bug fixes
-
-Example:
-- `1.0.0` → `1.0.1`: Bug fix
-- `1.0.1` → `1.1.0`: New feature
-- `1.1.0` → `2.0.0`: Breaking change
+For detailed manual publishing instructions, see:
+- [PUBLISHING.md](PUBLISHING.md) - Complete manual publishing workflow
+- [QUICKSTART_PUBLISHING.md](QUICKSTART_PUBLISHING.md) - Quick reference guide
 
 ## Changelog
 
