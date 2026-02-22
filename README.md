@@ -62,7 +62,9 @@ Logger.initialize(LoggerConfig(
 ))
 ```
 
-### 2. Use Logger Anywhere
+## Usage Examples
+
+### Logging Methods
 
 ```python
 from rcommerz_logger import Logger
@@ -105,7 +107,7 @@ except Exception as e:
     logger.error("Calculation failed", {"error": e})
 ```
 
-### 3. FastAPI Middleware
+### FastAPI Integration
 
 ```python
 from fastapi import FastAPI
@@ -146,7 +148,7 @@ if __name__ == "__main__":
     uvicorn.run(app, host="0.0.0.0", port=8000)
 ```
 
-### 4. With Request Context (Auth Middleware)
+### Request Context with Authentication
 
 ```python
 from fastapi import FastAPI, Request
@@ -168,7 +170,7 @@ app.add_middleware(AuthMiddleware)
 create_fastapi_middleware(app, exclude_paths=["/health"])
 ```
 
-### 5. OpenTelemetry Integration
+### OpenTelemetry Trace Integration
 
 ```python
 from opentelemetry import trace
